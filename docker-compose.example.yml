@@ -1,0 +1,38 @@
+version: '3.8'
+services:
+  ibc-explorer-backend:
+    build: .
+    environment:
+      - MONGO_URL=mongodb://mongo:27017/?connect=direct&authSource=ibc_explorer
+      - MONGO_DATABASE=ibc_explorer
+      - REDIS_ADDR=redis:6379
+      - CRYPTOCOMPARE_API_KEY=${CRYPTOCOMPARE_API_KEY}
+      - APP_ENV=dev
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongo
+      - redis
+    volumes:
+      - ./configs:/app/configs
+      - ./logs:/var/log
+
+  mongo:
+    image: mongo:latest
+    environment:
+      - MONGO_INITDB_DATABASE=ibc_explorer
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  mongo_data:
+  redis_data:
